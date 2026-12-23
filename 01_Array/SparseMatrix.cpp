@@ -9,18 +9,19 @@ class Term {
     friend istream& operator >>(istream& is, SparseMatrix& sm);
     friend ostream& operator <<(ostream& os, SparseMatrix& sm);
 private:
-    int r, c, val;
+    int row, col, val;
 };
 
 class SparseMatrix {
 private:
-    int rows, cols, terms;  // terms : number of nonzero terms
-    // int capacity;        // capacity : size of termArr
+    int rows, cols, terms;        // terms : number of nonzero terms
+    long long capacity;           // capacity : maximum size of termArr
     Term* termArr;
 public:
     SparseMatrix(int r, int c, int t) {
         rows = r;
         cols = c;
+        capacity = (long long)rows * cols;
         terms = t;
         termArr = new Term[terms];
     }
@@ -33,21 +34,36 @@ public:
     }
     ~SparseMatrix() { delete[] termArr; }
 
-    // void newTerm(int r, int c, int val) {
-        
-    // }
-    // SparseMatrix transpose() {
+    // void newTerm(int r, int c, int n) {
 
     // }
-    // SparseMatrix fastTranspose() {
+    SparseMatrix transpose() {  // Time Complexity : O(mn)
+        SparseMatrix b(rows, cols, terms);
+        if(terms > 0) {
+            int cur = 0;
+            for(int c = 0; c < cols; c++) { // termArr should be sorted by row
+                for(int i = 0; i < terms; i++) {
+                    if(termArr[i].col == c) {
+                        b.termArr[cur].row = c;
+                        b.termArr[cur].col = termArr[i].row;
+                        b.termArr[cur++].val = termArr[i].val;
+                    }
+                }
+            }
+        }
+        return b;
+    }
+    // SparseMatrix fastTranspose() {   // Time Complexity : O(m+n)
 
     // }
 
     SparseMatrix operator +(const SparseMatrix& src) {
-        if(rows != src.rows || cols != src.cols) { cout << "ERROR: Cannot Add Two Matrices With Different Sizes\n"; exit(1); }
+        if(rows != src.rows || cols != src.cols) { cout << "ERROR: Cannot add two matrices with different sizes\n"; exit(1); }
+        SparseMatrix b(rows, cols, terms);
 
-        SparseMatrix c(rows, cols, terms);
+        
 
+        return b;
     }
     SparseMatrix& operator =(const SparseMatrix& src) {
         delete[] termArr;
@@ -71,7 +87,7 @@ public:
 istream& operator >>(istream& is, SparseMatrix& sm) {
     for(int i = 0; i < sm.terms; i++) {
         cout << "Enter a Term (row colum value) : ";
-        is >> sm.termArr[i].r >> sm.termArr[i].c >> sm.termArr[i].val;
+        is >> sm.termArr[i].row >> sm.termArr[i].col >> sm.termArr[i].val;
     }
     return is;
 }
@@ -80,7 +96,7 @@ ostream& operator <<(ostream& os, SparseMatrix& sm) {
     for(int i = 0; i < sm.rows; i++) tempArr[i] = new int[sm.cols];
 
     for(int i = 0; i < sm.rows; i++) for(int j = 0; j < sm.cols; j++) tempArr[i][j] = 0;
-    for(int i = 0; i < sm.terms; i++) tempArr[sm.termArr[i].r][sm.termArr[i].c] = sm.termArr[i].val;
+    for(int i = 0; i < sm.terms; i++) tempArr[sm.termArr[i].row][sm.termArr[i].col] = sm.termArr[i].val;
 
     for(int i = 0; i < sm.rows; i++) {
         for(int j = 0; j < sm.cols; j++) {
