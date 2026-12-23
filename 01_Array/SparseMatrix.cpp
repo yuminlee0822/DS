@@ -21,11 +21,11 @@ public:
     SparseMatrix(int r, int c, int t) {
         rows = r;
         cols = c;
-        capacity = (long long)rows * cols;
         terms = t;
+        capacity = terms;
         termArr = new Term[terms];
     }
-    SparseMatrix(SparseMatrix& src) {
+    SparseMatrix(SparseMatrix& src) {   // copy constructor
         rows = src.rows;
         cols = src.cols;
         terms = src.terms;
@@ -34,9 +34,23 @@ public:
     }
     ~SparseMatrix() { delete[] termArr; }
 
-    // void newTerm(int r, int c, int n) {
+    void newTerm(int r, int c, int n) {
+        if(terms == rows * cols) { cout << "ERROR: The number of nonzero terms is already full\n"; exit(1); }
 
-    // }
+        if(terms == capacity) {
+            Term* temp = termArr;
+            if(2*capacity > rows * cols) capacity = rows * cols;    // capacity is limited to the size of the matrix
+            else capacity *= 2;
+            termArr = new Term[capacity];
+
+            for(int i = 0; i < terms; i++) termArr[i] = temp[i];
+            delete[] temp;
+        }
+
+        termArr[terms].row = r;
+        termArr[terms].col = c;
+        termArr[terms++].val = n;
+    }
     SparseMatrix transpose() {  // Time Complexity : O(mn)
         SparseMatrix b(rows, cols, terms);
         if(terms > 0) {
@@ -61,7 +75,7 @@ public:
         if(rows != src.rows || cols != src.cols) { cout << "ERROR: Cannot add two matrices with different sizes\n"; exit(1); }
         SparseMatrix b(rows, cols, terms);
 
-        
+
 
         return b;
     }
