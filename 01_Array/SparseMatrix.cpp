@@ -34,51 +34,70 @@ public:
     }
     ~SparseMatrix() { delete[] termArr; }
 
-    void newTerm(int r, int c, int n) {
-        if(terms == rows * cols) { cout << "ERROR: The number of nonzero terms is already full\n"; exit(1); }
+    // void newTerm(int r, int c, int n) {
+    //     if(terms == rows * cols) { cout << "ERROR: The number of nonzero terms is already full\n"; exit(1); }
 
-        if(terms == capacity) {
-            Term* temp = termArr;
-            if(2*capacity > rows * cols) capacity = rows * cols;    // capacity is limited to the size of the matrix
-            else capacity *= 2;
-            termArr = new Term[capacity];
+    //     if(terms == capacity) {
+    //         Term* temp = termArr;
+    //         if(2*capacity > rows * cols) capacity = rows * cols;    // capacity is limited to the size of the matrix
+    //         else capacity *= 2;
+    //         termArr = new Term[capacity];
 
-            for(int i = 0; i < terms; i++) termArr[i] = temp[i];
-            delete[] temp;
-        }
+    //         for(int i = 0; i < terms; i++) termArr[i] = temp[i];
+    //         delete[] temp;
+    //     }
 
-        termArr[terms].row = r;
-        termArr[terms].col = c;
-        termArr[terms++].val = n;
-    }
+    //     termArr[terms].row = r;
+    //     termArr[terms].col = c;
+    //     termArr[terms++].val = n;
+    // }
     SparseMatrix transpose() {  // Time Complexity : O(mn)
-        SparseMatrix b(rows, cols, terms);
+        SparseMatrix a(rows, cols, terms);
         if(terms > 0) {
             int cur = 0;
             for(int c = 0; c < cols; c++) { // termArr should be sorted by row
                 for(int i = 0; i < terms; i++) {
                     if(termArr[i].col == c) {
-                        b.termArr[cur].row = c;
-                        b.termArr[cur].col = termArr[i].row;
-                        b.termArr[cur++].val = termArr[i].val;
+                        a.termArr[cur].row = c;
+                        a.termArr[cur].col = termArr[i].row;
+                        a.termArr[cur++].val = termArr[i].val;
                     }
                 }
             }
         }
-        return b;
+        return a;
     }
     // SparseMatrix fastTranspose() {   // Time Complexity : O(m+n)
 
     // }
 
-    SparseMatrix operator +(const SparseMatrix& src) {
-        if(rows != src.rows || cols != src.cols) { cout << "ERROR: Cannot add two matrices with different sizes\n"; exit(1); }
-        SparseMatrix b(rows, cols, terms);
+    // SparseMatrix operator +(const SparseMatrix& src) {
+    //     if(rows != src.rows || cols != src.cols) { cout << "ERROR: Cannot add two matrices with different sizes\n"; exit(1); }
+    //     SparseMatrix c(rows, cols, 0);
+    //     int aPos = 0, bPos = 0;
 
+    //     while(aPos < terms && bPos < terms) {
+    //         if(termArr[aPos].row == src.termArr[bPos].row) {
+    //             if(termArr[aPos].col == src.termArr[bPos].col) {
 
+    //             }
+    //             else if(termArr[aPos].col > src.termArr[bPos].col) {
 
-        return b;
-    }
+    //             }
+    //             else {
+
+    //             }
+    //         }
+    //         else if(termArr[aPos].row > src.termArr[bPos].row) {
+
+    //         }
+    //         else {
+
+    //         }
+    //     }
+
+    //     return c;
+    // }
     SparseMatrix& operator =(const SparseMatrix& src) {
         delete[] termArr;
 
