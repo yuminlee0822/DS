@@ -34,10 +34,10 @@ public:
     void newTerm(float c, int e) {
         if(free == capacity) {
             Term* temp = termArr;
-            delete[] termArr;
             capacity *= 2;
             termArr = new Term[capacity];
             for(int i = 0; i < capacity/2; i++) termArr[i] = temp[i];
+            delete[] temp;
         }
         termArr[free].coef = c;
         termArr[free].exp = e;
