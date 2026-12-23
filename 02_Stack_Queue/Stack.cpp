@@ -13,10 +13,10 @@ public:
     ~Stack() { delete[] p; }
 
     bool isEmpty() { return top == -1; }
-    T& top() const { return p[top]; }
+    T& getTop() const { return p[top]; }
     void push(const T& item);
     void pop();
-    void split(const Stack<T>& src, Stack<T>& s1, Stack<T>& s2);
+    void split(Stack<T>& sBottom, Stack<T>& sTop);  // split the stack in half and store them to separate stacks
 
     friend ostream& operator <<(ostream& os, const Stack<T>& s);
 };
@@ -49,10 +49,23 @@ void Stack<T>::pop() {
     if(isEmpty()) { cout << "POP FAILED: Stack is empty\n" return; }
     top--;
 }
-// template <class T>
-// void Stack<T>::split(const Stack<T>& src, Stack<T>& s1, Stack<T>& s2) {
+template <class T>
+void Stack<T>::split(Stack<T>& sBottom, Stack<T>& sTop) {
+    if(top < 1) { cout << "SPLIT FAILED: Source stack has less than 2 items\n"; return; }
+    int half = (top+1) / 2;
 
-// }
+    delete[] sBottom.p;
+    delete[] sTop.p;
+
+    sBottom.capacity = half;
+    sTop.capacity = top - half + 1;
+
+    sBottom.p = new T[sBottom.capacity];
+    sTop.p = new T[sTop.capacity];
+
+    for(int i = 0; i < half; i++) sBottom.p[i] = p[i];
+    for(int i = half; i < top; i++) sTop[i-half] = p[i];
+}
 
 template <class T>
 ostream& operator <<(ostream& os, const Stack<T>& s) {
