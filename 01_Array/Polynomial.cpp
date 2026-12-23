@@ -1,7 +1,7 @@
 #include <iostream>
 using namespace std;
 
-class Polynomial;   // Term 내부에 friend로 선언되었으므로 전방선언 해줘야함
+class Polynomial;   // Declaration in advance for class Term
 
 class Term {
 private:
@@ -9,7 +9,7 @@ private:
     int exp;
 public:
     friend class Polynomial;
-    friend ostream& operator <<(ostream& os, const Polynomial& p);  // friend 키워드는 전이되지 않는다
+    friend ostream& operator <<(ostream& os, const Polynomial& p);  // friend is not transitive
 };
 
 class Polynomial {
@@ -74,10 +74,8 @@ public:
         for(; bPos < src.free; bPos++) c.newTerm(src.termArr[bPos].coef, src.termArr[bPos].exp);
         return c;
     }
-    // Polynomial operator *(const Polynomial& src) {
-    //     Polynomial c;
-    // }
     Polynomial& operator =(const Polynomial& src) {
+        if(this == &src) return *this;  // Prevents assigning itself
         delete[] termArr;
         capacity = src.capacity;
         termArr = new Term[capacity];
@@ -85,10 +83,22 @@ public:
         free = src.free;
         return *this;
     }
+    Polynomial operator *(const Polynomial& src) {
+        Polynomial c;
+        for(int i = 0; i < free; i++) {
+            Polynomial temp;
+            for(int j = 0; j < src.free; j++) {
+                temp.newTerm(termArr[i].coef * src.termArr[j].coef, termArr[i].exp + src.termArr[j].exp);
+            }
+            c = c + temp;
+        }
+        return c;
+    }
     friend ostream& operator <<(ostream& os, const Polynomial& p);
 };
 
 ostream& operator <<(ostream& os, const Polynomial& p) {
+    if(p.free == 0) return os << "0\n"; // prevents out-of-border exception
     for(int i = 0; i < p.free-1; i++) os << p.termArr[i].coef << "x^" << p.termArr[i].exp << " + ";
     if(p.termArr[p.free-1].exp != 0) os << p.termArr[p.free-1].coef << "x^" << p.termArr[p.free-1].exp << '\n';
     else os << p.termArr[p.free-1].coef << '\n';
@@ -96,8 +106,8 @@ ostream& operator <<(ostream& os, const Polynomial& p) {
 }
 
 int main() {
-    // 1. 생성자 및 newTerm() 테스트
-    cout << "===== 1. 생성자 및 newTerm() =====\n";
+    // 1. Test the constructor and newTerm()
+    cout << "===== 1. Constructor and newTerm() =====\n";
     Polynomial a;
     a.newTerm(3, 3);
     a.newTerm(2, 1);
@@ -109,12 +119,12 @@ int main() {
     b.newTerm(7, 2);
     b.newTerm(1, 0);
 
-    // 2. 출력 연산자 테스트
+    // 2. Test the output operator
     cout << "\n===== 2. operator << =====\n";
     cout << "a = " << a;  // 3x^3 + 2x^1 + 5
     cout << "b = " << b;  // 4x^4 + 2x^3 + 7x^2 + 1
 
-    // 3. eval() 테스트
+    // 3. Test eval()
     cout << "\n===== 3. eval() =====\n";
     cout << "a(0) = " << a.eval(0) << endl;   // 5
     cout << "a(1) = " << a.eval(1) << endl;   // 10
@@ -122,13 +132,13 @@ int main() {
     cout << "b(2) = " << b.eval(2) << endl;   // 109
     cout << "a(-1) = " << a.eval(-1) << endl; // 0
 
-    // 4. 복사 생성자 테스트
-    cout << "\n===== 4. 복사 생성자 =====\n";
+    // 4. Test the copy constructor
+    cout << "\n===== 4. Copy Constructor =====\n";
     Polynomial c(a);
     cout << "a = " << a;
     cout << "c = " << c;
 
-    // 5. 덧셈 연산자 테스트
+    // 5. Test the addition operator
     cout << "\n===== 5. operator + =====\n";
     Polynomial d = a + b;
     cout << "a + b = " << d;
@@ -136,29 +146,37 @@ int main() {
 
     cout << "(a + b)(2) = " << d.eval(2) << endl; // 142
 
-    // 6. 대입 연산자 테스트
+    // 5-1. Test the multiplication operator
+    cout << "\n===== 5-1. operator * =====\n";
+    Polynomial g = a * b;
+    cout << "a * b = " << g;
+    // 12x^7 + 6x^6 + 29x^5 + 24x^4 + 27x^3 + 35x^2 + 2x^1 + 5
+
+    cout << "(a * b)(2) = " << g.eval(2) << endl; // 3597
+
+    // 6. Test the assignment operator
     cout << "\n===== 6. operator = =====\n";
     Polynomial e;
     e = b;
     cout << "b = " << b;
     cout << "e = " << e;
 
-    // 7. 깊은 복사 테스트
-    cout << "\n===== 7. 깊은 복사 =====\n";
+    // 7. Test deep copying
+    cout << "\n===== 7. Deep Copy =====\n";
     a = b;
-    cout << "변경된 a = " << a;
-    cout << "복사했던 c = " << c;
-    // c는 기존 a의 값을 유지해야 함
+    cout << "Modified a = " << a;
+    cout << "Copy of original a (c) = " << c;
+    // c should retain the original value of a.
 
-    // 8. 연속 대입 테스트
-    cout << "\n===== 8. 연속 대입 =====\n";
+    // 8. Test chained assignment
+    cout << "\n===== 8. Chained Assignment =====\n";
     a = b = c;
     cout << "a = " << a;
     cout << "b = " << b;
     cout << "c = " << c;
 
-    // 9. 동적 배열 크기 확장 테스트
-    cout << "\n===== 9. capacity 확장 =====\n";
+    // 9. Test dynamic array resizing
+    cout << "\n===== 9. Capacity Expansion =====\n";
     Polynomial f(2);
     f.newTerm(5, 4);
     f.newTerm(4, 3);
