@@ -8,7 +8,7 @@ private:
     T* p;
 public:
     Queue(int capacity = 10); 
-    // Queue(const Queue& src);
+    Queue(const Queue& src);
     ~Queue() { delete[] p; }
 
     bool isEmpty() const;
@@ -25,12 +25,14 @@ template <class T> Queue<T>::Queue(int capacity) {
     front = 0;
     rear = 0;
 }
-// template <class T> Queue<T>::Queue(const Queue& src) {
-//     capacity = src.capacity;
-//     p = new T[capacity];
-//     front = src.front;
-//     rear = src.rear;
-// }
+template <class T> Queue<T>::Queue(const Queue& src) {
+    capacity = src.capacity;
+    p = new T[capacity];
+    front = src.front;
+    rear = src.rear;
+
+    for(int i = (front+1)%capacity; i != (rear+1)%capacity; i = (i+1)%capacity) p[i] = src.p[i];
+}
 
 template <class T> bool Queue<T>::isEmpty() const {
     return rear == front;
