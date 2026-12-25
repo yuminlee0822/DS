@@ -47,6 +47,8 @@ bool String::operator ==(const String& src) {
     return true;
 }
 String& String::operator =(const String& src) {
+    if(this == &src) return *this;  // s1 = s1;
+
     delete[] p;
     len = src.len;
     p = new char[len];
@@ -81,7 +83,7 @@ String String::substr(int i, int j) {
 int String::find(const String& pat) {
     if(pat.len > len) return -1;
 
-    for(int i = 0; i < len-pat.len; i++) {
+    for(int i = 0; i <= len-pat.len; i++) {
         if(substr(i, pat.len) == pat) return i;
     }
     return -1;
